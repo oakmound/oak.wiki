@@ -80,4 +80,6 @@ And now if we run `go run core.go`, we should get this:
 
 ![](https://i.imgur.com/XjA8NNk.png)
 
+Because we aren't creating anything to be drawn, the window is appropriately blank.
+
 `oak.Init` is a function that won't return until the engine has stopped (and the window is closed), so nothing after `oak.Init` will get called in our main function, unless we call `Init` in a new goroutine.
