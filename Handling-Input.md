@@ -1,4 +1,4 @@
-Our starting point for this page is the template from [Your First Oak Program](https://github.com/oakmound/oak/wiki/Your-First-Oak-Program).
+Our starting point for this page is the template from [A First Oak Program](https://github.com/oakmound/oak/wiki/Your-First-Oak-Program).
 
 ### Event Bindables
 
