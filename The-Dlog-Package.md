@@ -8,4 +8,4 @@ The default logger supports four levels of logging: `Verb`, `Info`, `Warn`, and 
 
 ### Replacing the Default Logger
 
-Users are able to replace the default logger with anything that satsfies one of two interfaces-- it can either satisfy `dlog.Logger`, which supports four-level logging, or it can satisfy `dlog.FullLogger` which has additional utilities along with file creation, logging just to file, and setting debug filter and level. If the input to `SetLogger` does not satisfy `dlog.FullLogger`, these operations will become NOPs. 
+Users are able to replace the default logger with anything that satsfies one of two interfaces-- it can either satisfy `dlog.Logger`, which supports four-level logging, or it can satisfy `dlog.FullLogger` which has additional utilities along with file creation, logging just to file, and setting debug filter and level. If the input to `SetLogger` does not satisfy `dlog.FullLogger`, these additional operations will become NOPs. 
