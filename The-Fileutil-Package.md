@@ -4,5 +4,5 @@ Through supplying `fileutil.BindataFn`, which matches the signature of the `Asse
 
 Oak provides the utility function `oak.SetBinaryPayload` to set both of these values at once. 
 
-If you yourself are accessing assets, and not using oak's loaders, you can do the same as oak's loaders do by using `fileutil.Open` instead of `os.Open`, and so on for `fileutil.ReadDir` and `fileutil.ReadFile`.
+If you yourself are accessing assets, and not using oak's loaders, you can also check the binary functions first by using `fileutil.Open` instead of `os.Open`, and so on for `fileutil.ReadDir` and `fileutil.ReadFile`.
 
