@@ -69,7 +69,7 @@ The package variable `mouse.LastEvent` is tracked for cases where you want to re
 
 ### Keyboard Events
 
-Oak only tracks two keyboard events: `key.Down` and `key.Up`, however for each of these events you can also bind to it occurring for an individual key. the `key` package tracks all keys that can be bound to. When a key event is triggered, the payload data it will send is the string value of the key triggered, but when responding to a specific key no payload will be sent:
+Oak only tracks two keyboard events: `key.Down` and `key.Up`, however for each of these events you can also bind to it occurring for an individual key. The `key` package tracks all keys that can be bound to. When a key event is triggered, the payload data it will send is the string value of the key triggered, but when responding to a specific key no payload will be sent:
 
 ```go
 //...
