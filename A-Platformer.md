@@ -1,5 +1,3 @@
-_in progress_
-
 All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/release/2.0.0/examples/platfomer-tutorial).
 
 ### Adding Entities
