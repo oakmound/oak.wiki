@@ -83,3 +83,9 @@ And now if we run `go run core.go`, we should get this:
 Because we aren't creating anything to be drawn, the window is appropriately blank.
 
 `oak.Init` is a function that won't return until the engine has stopped (and the window is closed), so nothing after `oak.Init` will get called in our main function, unless we call `Init` in a new goroutine.
+
+### Next Steps
+
+***
+
+You might want to walk through the [Platformer](https://github.com/oakmound/oak/wiki/A-Platformer) tutorial, to get into entity and collision handling, or [Handling Input](https://github.com/oakmound/oak/wiki/Handling-Input) for a more broad overview of how to respond to user input.
