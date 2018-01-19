@@ -113,7 +113,7 @@ render.Draw(ground.R)
 
 ```
 
-The end result of this will have the same character, now falling onto some blue ground. You can character off the side of the ground to fall off the screen.
+The end result of this will have the same character, now falling onto some blue ground. You can walk the character off the side of the ground to fall off the screen.
 
 
 ### Jumping
