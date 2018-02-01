@@ -154,7 +154,7 @@ if hit != nil && !(oldY != char.Y() && oldY+char.H > hit.Y()) {
 
 ### Complete Version
 
-Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/release/2.0.0/examples/platfomer-tutorial/complete/complete.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
+Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/release/2.0.0/examples/platfomer-tutorial/6-complete/complete.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
 
 ![](https://i.imgur.com/kElEyM1.gif)
 
