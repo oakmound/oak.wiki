@@ -292,3 +292,34 @@ Here we use `oak.SetScreen` to change `oak.ViewPos` in a way that respects the b
 Aside from these changes for the viewport, wherever we used `oak.ScreenWidth` or `oak.ScreenHeight` we now use our private `fieldWidth` and `fieldHeight`. In addition our way of shooting needed to be changed to incorporate `oak.ViewPos`:
 
 ```go
+mx := mevent.X() + float64(oak.ViewPos.X)
+my := mevent.Y() + float64(oak.ViewPos.Y)
+ray.DefaultCaster.CastDistance = floatgeom.Point2{x, y}.Sub(floatgeom.Point2{mx, my}).Magnitude()
+hits := ray.CastTo(floatgeom.Point2{x, y}, floatgeom.Point2{mx, my})
+// ...
+```
+
+### Performance
+
+As an end note, the way that we're drawing all of our background tiles is not particularly performant. By default, Oak uses a heap to store everything that is drawn, and we're now drawing ~4000 tiles all at the same layer of that heap. Iterating through all of the heap elements is an `n log n` operation, whereas if we just had Oak draw all of the tiles at the same layer, and not sort them with the enemies and the player, it would be a linear operation. In the case of 4000 entiites that's the difference between 40k and 4k (as a vague representation of total work spent iterating). 
+
+In the final changes to this tutorial we add this code to set up a way of drawing every background tile below the heap, also providing some fps measures for us:
+
+```go
+oak.SetupConfig.BatchLoad = true
+
+render.SetDrawStack(
+    render.NewCompositeR(),
+    render.NewHeap(false),
+    render.NewDrawFPS(),
+    render.NewLogicFPS(),
+)
+
+oak.Init("tds")
+```
+
+This requires changing all of our previous `render.Draw` calls to also specify which part of the stack they should be drawn on. In our case, the background will now be drawn at `0, n` and all other elements at `1, n` where `n` was their previous layer they were drawn at.
+
+And here is a sample of the finished tutorial game:
+
+![](https://i.imgur.com/8ssBlYh.gif)
