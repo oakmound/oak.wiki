@@ -323,3 +323,4 @@ This requires changing all of our previous `render.Draw` calls to also specify w
 And here is a sample of the finished tutorial game:
 
 ![](https://i.imgur.com/8ssBlYh.gif)
+https://imgur.com/8ssBlYh
