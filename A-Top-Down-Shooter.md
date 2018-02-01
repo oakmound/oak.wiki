@@ -177,7 +177,7 @@ oak.SetupConfig.BatchLoad = true
 oak.Init("tds")
 ```
 
-This only loads assets within specific paths (also defined in oak.SetupConfig), and we're using the default paths for this game. 
+This only loads assets within specific paths (also defined in oak.SetupConfig), and we're using the default paths for this game.
 
 Next when we initialize our scene we'll get our assets that were loaded in and replace the player with their new sprite:
 
@@ -197,6 +197,8 @@ if err != nil {
     dlog.Error(err)
 }
 ```
+
+This demonstrates two different ways of loading in basic image files: as sprite sheets or as one single image. Sprite sheets require that the files underneath them are divisible in width and height by their expected tile width and height, and the batch loader will split up and store the sheet split in those tiles, in this case, 16x16 in size each. 
 
 We'll have a trivial animation that just has the player facing left or right depending on where they were going last, so we use a `render.Switch` to store both the left facing and right facing sprites for the player. We'll do this for both enemies and the player, so in each of their enter bindings we'll have something like this:
 
