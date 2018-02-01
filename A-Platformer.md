@@ -161,3 +161,8 @@ Feel free to read through the code and comments on [the complete code](https://g
 
 One particular challenge I'd present is to stop the player from shaking back and forth when you are jumping and you walk into a wall. Doing this will require changing what most of the `Set` and `Shift` functions operate on. 
 
+### Next Steps
+
+***
+
+You might want to walk through the [Top Down Shooter](https://github.com/oakmound/oak/wiki/A-Top-Down-Shooter) tutorial, to start working with the viewport, raycasting, and sprites.
