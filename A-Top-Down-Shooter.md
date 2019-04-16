@@ -186,7 +186,7 @@ var err error
 sheet = render.GetSheet(filepath.Join("16x16", "sheet.png"))
 
 // Player setup
-eggplant, err := render.LoadSprite(filepath.Join("character", "eggplant-fish.png"))
+eggplant, err := render.GetSprite(filepath.Join("character", "eggplant-fish.png"))
 playerR := render.NewSwitch("left", map[string]render.Modifiable{
     "left": eggplant,
     // We must copy the sprite before we modify it, or "left"
