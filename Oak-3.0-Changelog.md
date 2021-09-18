@@ -1,6 +1,3 @@
-
-# Oak 3.0.0 Changelog
-
 This document details all changes between oak v2.5.0 and oak v3.0.0.
 
 ## Overall
