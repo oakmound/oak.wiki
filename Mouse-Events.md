@@ -27,6 +27,6 @@ All mouse events contain information about the location the mouse was when the e
 
 `ScrollDown` and `ScrollUp` are triggered when the mouse's scroll wheel is spun down or up, respectively. For any one spin, more often than not expect multiple triggers of these events.
 
-`Click` is tracked through the mouse package boolean `TrackMouseClicks`, which is true by default. `Click` will be triggered whenever the mouse is pressed and released on the same entity without any other presses happening in between. This requires that the entities in question have a collision space in the mouse collision tree. `ClickOn` will be triggered on the specific entity that was clicked on, while `Click` will be triggered globally.
+`Click` is tracked through the `oak.Window` field `TrackMouseClicks`, which is true by default. `Click` will be triggered whenever the mouse is pressed and released on the same entity without any other presses happening in between. This requires that the entities in question have a collision space in the mouse collision tree. `ClickOn` will be triggered on the specific entity that was clicked on, while `Click` will be triggered globally.
 
 `Drag` is triggered whenever the mouse moves. 
