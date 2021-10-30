@@ -17,7 +17,7 @@ Several of these new packages are former dependencies that were brought into oak
 
 ### window
 
-- New package, handling the interface between `scene` and `oak.Controller`.
+- New package, handling the interface between `scene` and `oak.Window`.
 
 ### debugtools
 
