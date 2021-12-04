@@ -9,8 +9,7 @@ Oak's `render` subpackage handles all operations related to drawing elements to 
 //
 // Basic Implementing struct: Sprite
 type Renderable interface {
-    Draw(buff draw.Image)
-    DrawOffset(buff draw.Image, xOff, yOff float64)
+    Draw(buff draw.Image, xOff, yOff float64)
     GetDims() (int, int)
 
     Positional
@@ -48,7 +47,6 @@ Most Implementations of `Renderable` that Oak provides also implement `Modifiabl
 * **Switch**: A `Switch` is a Renderable type that stores multiple `Modifiable`s but at one time will only draw one of them, keyed by strings. This is ideal for something like an animating character that changes animation based on input.
 * **Sequence**: A `Sequence` is a series of `Modifiable`s that will be drawn in order. Sequences have a frames per second rate for how fast they change `Modifiable`s, and each keeps track of whether they are allowed to be interrupted by other animations. When a `Sequence` reaches its last frame it will trigger the `AnimationEnd` event on its associated CID if it was assigned one.
 * **Reverting**: A `Reverting` type is a `Modifiable` extension that can revert sets of modifications and restore old renderable elements.
-* **ScrollBox**: A `ScrollBox` type holds a set of `Renderable`s and a scroll rate in the X and Y axes. It's manipulable to define at what positions the drawn `Renderable`s should be looped back around. This can build things like news tickers or scrolling backgrounds. 
 * **Polygon**: A `Polygon` is a extension of a `Sprite` which stores point locations and a bounding rectangle so it can be filled with color to create a shape.
 * **Text**: `Text` is created through the `render.Font` type and stores any `fmt.Stringer`. This means that a basic `Text` type can store actively changing text like score or a timer. Because of this, `Text` is not a `Modifiable`, but can be converted to one through `ToSprite`. 
 
@@ -61,10 +59,6 @@ _in progress_
 _in progress_
 
 ### Stackable Implementations
-
-_in progress_
-
-### Draw Polygons
 
 _in progress_
 
