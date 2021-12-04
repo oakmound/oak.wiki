@@ -1,4 +1,4 @@
-All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/release/2.0.0/examples/platfomer-tutorial).
+All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/master/examples/platformer-tutorial).
 
 ### Adding Entities
 
@@ -12,32 +12,25 @@ package main
 import (
 	"image/color"
 
-	"github.com/oakmound/oak"
-	"github.com/oakmound/oak/entities"
-	"github.com/oakmound/oak/render"
-	"github.com/oakmound/oak/scene"
+	oak "github.com/oakmound/oak/v3"
+	"github.com/oakmound/oak/v3/entities"
+	"github.com/oakmound/oak/v3/render"
+	"github.com/oakmound/oak/v3/scene"
 )
 
 func main() {
-    oak.Add("platformer", func(string, interface{}) {
+	oak.AddScene("platformer", scene.Scene{Start: func(*scene.Context) {
+		char := entities.NewMoving(100, 100, 16, 32,
+			render.NewColorBox(16, 32, color.RGBA{255, 0, 0, 255}),
+			nil, 0, 0)
 
-        char := entities.NewMoving(100, 100, 16, 32,
-            render.NewColorBox(16, 32, color.RGBA{255, 0, 0, 255}),
-            nil, 0, 0)
-
-        render.Draw(char.R)
-
-    }, func() bool {
-        return true
-    }, func() (string, *scene.Result) {
-        return "platformer", nil
-    })
-
-    oak.Init("platformer")
+		render.Draw(char.R)
+	}})
+	oak.Init("platformer")
 }
 ```
 
-`NewMoving` takes in a whole bunch of arguments, like most entities constructors. Here, in order, we have `X` position, `Y` position, `Width`, `Height`, `render.Renderable`, `collision.Tree`, `event.CID`, and `Friction`. 
+`NewMoving` takes in a whole bunch of arguments, like most entity constructors. Here, in order, we have `X` position, `Y` position, `Width`, `Height`, `render.Renderable`, `collision.Tree`, `event.CID`, and `Friction`. 
 
 `X`, `Y`, `Width`, and `Height` define where and how big our entity is, and the `Renderable` element describes what should be drawn at the entity's position. Here we make a red box with the same dimensions as the entity. We don't use friction, so we set it to zero, and both `collision.Tree` and `event.CID` are arguments that will default to sensible values if we pass in zero values for them.
 
@@ -57,7 +50,7 @@ We're going to bind a function that will get called at the start of every logica
 // ... after render.Draw(char.R)
 char.Speed = physics.NewVector(3, 3)
 
-char.Bind(func(id int, nothing interface{}) int {
+char.Bind(event.Enter, func(id int, nothing interface{}) int {
     char := event.GetEntity(id).(*entities.Moving)
     // Move left and right with A and D
     if oak.IsDown(key.A) {
@@ -67,12 +60,12 @@ char.Bind(func(id int, nothing interface{}) int {
         char.ShiftX(char.Speed.X())
     }
     return 0
-}, event.Enter)
+})
 ``` 
 
-Our bind call, which we can call on the character because it is composed of an `event.CID`, first retrieves the character based on the ID that it's given through `event.GetEntity`. If it was possible that this ID could not be our character, because this binding wasn't cleared between scenes perhaps, then we could check that that entity was a character before proceeding with assuming that it is with an optional `ok` second return value from that type conversion to `*entities.Moving`.
+Our bind call, which we can call on the character because it is composed of an `event.CID`, first retrieves the character based on that CID through `event.GetEntity`. If it was possible that this ID could not belong to our character, then we could check that that entity was a character with an optional `ok` second return value from that type conversion to `*entities.Moving`.
 
-Technically we don't need to get a character from the `id` in this program, because there is only one character and we already have that character in scope from our initialization function, but for larger programs processing the passed in `id` is a must.
+Technically we don't need to get a character from the `id` in this program, because there is only one character and we already have that character in scope from our initialization function, but for larger programs where bindings are reusable functions for multiple entities, processing the passed in `id` is good practice.
 
 Now if we run the program and press A and D, we'll get something like this:
 
@@ -154,7 +147,7 @@ if hit != nil && !(oldY != char.Y() && oldY+char.H > hit.Y()) {
 
 ### Complete Version
 
-Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/release/2.0.0/examples/platfomer-tutorial/6-complete/complete.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
+Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/master/examples/platfomer-tutorial/6-complete/complete.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
 
 ![](https://i.imgur.com/kElEyM1.gif)
 
