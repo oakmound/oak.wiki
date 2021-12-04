@@ -4,7 +4,7 @@ Oak provides `oak/alg` as a package to handle relatively miscellaneous math and 
 
 `ChooseX` and `UniqueChooseX` both operate on slices of `float64` weights, returning a slice of indices of chosen elements from that weight set. `ChooseX` can choose the same index more than once, while `UniqueChooseX` cannot. In other words, `ChooseX` is _with replacement_ and `UniqueChooseX` is _without replacement_.
 
-There exists two smaller utilities, `WeightedChooseOne` and `WeightedMapChoice`, both of which operate on lists of cumulative weights. We call _cumulative weights_ here a set of floats converted from their initial values so that each index represents the total sum of all indices before or after it in the original set, including that index. There are two potential orderings of cumulative weights, one with the total weight at index 0, returned by `CumulativeWeights`, and one with the total weight at the final index, returned by `RemainingWeights`. Both `Weighted` functions accept weights stylized as `RemainingWeights` returns, with the latter operating on a map, if you happen to be using a map instead of a slice.
+There exists two smaller utilities, `WeightedChooseOne` and `WeightedMapChoice`, both of which operate on lists of cumulative weights. We call _cumulative weights_ here a set of floats converted from their initial values so that each index represents the total sum of all indices before or after it in the original set, including that index. Both `Weighted` functions accept weights stylized as `CumulativeWeights` returns, with the latter operating on a map, if you happen to be using a map instead of a slice. `$FUNC_Seeded` variants allow for custom rng imeplmentations to be provided as well.
 
 
 ### Math Helpers
