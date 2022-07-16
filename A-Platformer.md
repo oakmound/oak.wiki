@@ -1,4 +1,4 @@
-All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/master/examples/platformer).
+All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/v4.0.2/examples/platformer).
 
 ### Adding Entities
 
@@ -159,7 +159,7 @@ if hit != nil && !(oldY != char.Y() && oldY+char.H > hit.Y()) {
 
 ### Complete Version
 
-Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/master/examples/platfomer/main.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
+Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/tree/v4.0.2/examples/platfomer/main.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
 
 ![](https://i.imgur.com/kElEyM1.gif)
 
