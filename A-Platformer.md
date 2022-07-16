@@ -1,10 +1,10 @@
-All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/master/examples/platformer-tutorial).
+All of the code snippets used in this tutorial have complete versions available in [oak/examples/platformer-tutorial](https://github.com/oakmound/oak/tree/master/examples/platformer).
 
 ### Adding Entities
 
-At a low level, entities are any type that get registered to be an Entity with the `oak/event` package, but for the purposes of this tutorial we'll be using the `oak/entities` helper package to construct the elements of our game world.
+At a low level, entities are any type that get registered to be an Entity with the `oak/v4/event` package, but for the purposes of this tutorial we'll be using the `oak/v4/entities` helper package to construct the elements of our game world.
 
-We'll start with a player character, which for this is just going to be a box that moves around and can jump. To initialize a moving character using the `entities` package, we want to call `entities.NewMoving`:
+We'll start with a player character, which for this is just going to be a box that moves around and can jump. To initialize a moving character using the `entities` package, we want to call `entities.New`:
 
 ```go
 package main
@@ -12,29 +12,25 @@ package main
 import (
 	"image/color"
 
-	oak "github.com/oakmound/oak/v3"
-	"github.com/oakmound/oak/v3/entities"
-	"github.com/oakmound/oak/v3/render"
-	"github.com/oakmound/oak/v3/scene"
+	oak "github.com/oakmound/oak/v4"
+	"github.com/oakmound/oak/v4/alg/floatgeom"
+	"github.com/oakmound/oak/v4/entities"
+	"github.com/oakmound/oak/v4/scene"
 )
 
 func main() {
-	oak.AddScene("platformer", scene.Scene{Start: func(*scene.Context) {
-		char := entities.NewMoving(100, 100, 16, 32,
-			render.NewColorBox(16, 32, color.RGBA{255, 0, 0, 255}),
-			nil, 0, 0)
-
-		render.Draw(char.R)
+	oak.AddScene("platformer", scene.Scene{Start: func(ctx *scene.Context) {
+		entities.New(ctx,
+			entities.WithRect(floatgeom.NewRect2WH(100, 100, 16, 32)),
+			entities.WithColor(color.RGBA{255, 0, 0, 255}),
+		)
 	}})
 	oak.Init("platformer")
 }
+
 ```
 
-`NewMoving` takes in a whole bunch of arguments, like most entity constructors. Here, in order, we have `X` position, `Y` position, `Width`, `Height`, `render.Renderable`, `collision.Tree`, `event.CID`, and `Friction`. 
-
-`X`, `Y`, `Width`, and `Height` define where and how big our entity is, and the `Renderable` element describes what should be drawn at the entity's position. Here we make a red box with the same dimensions as the entity. We don't use friction, so we set it to zero, and both `collision.Tree` and `event.CID` are arguments that will default to sensible values if we pass in zero values for them.
-
-Also, we draw the entity by accessing it's `R render.Renderable`, which is just the value we passed in to the constructor. `render.Draw` can do more complex things than we've asked it to do, but we aren't worrying about layering our drawn components yet, so we only give it the renderable itself. 
+`New` takes in a scene context and any number of [additional options](https://github.com/oakmound/oak/blob/master/entities/opts_gen.go) which in this case makes a red rectangle with the `WithRect` and `WithColor` options. The size of the character is determined by the size of the Rectangle's options.  
 
 Running this file will get us a screen like this:
 
@@ -44,28 +40,50 @@ Running this file will get us a screen like this:
 
 We'll now get the character to move left and right when we press A or D. To do this, one approach would be to respond to keyboard events, track when A and D are pressed down, then move the character so long as they aren't released. We aren't going to do that because what we'll end up doing is a lot simpler, and that approach can present concurrency problems down the line. 
 
-We're going to bind a function that will get called at the start of every logical frame, binding it to `event.Enter`. In this function we'll check if A or D is pressed, and if they are, we'll move the character appropriately:
+We're going to set a default speed on the character via `WithSpeed` and then we're going to bind a function that will get called at the start of every logical frame, binding it to `event.Enter`. In this function we'll check if A or D is pressed, and if they are, we'll move the character appropriately:
 
 ```go
-// ... after render.Draw(char.R)
-char.Speed = physics.NewVector(3, 3)
+import (
+	"image/color"
 
-char.Bind(event.Enter, func(id int, nothing interface{}) int {
-    char := event.GetEntity(id).(*entities.Moving)
-    // Move left and right with A and D
-    if oak.IsDown(key.A) {
-        char.ShiftX(-char.Speed.X())
-    }
-    if oak.IsDown(key.D) {
-        char.ShiftX(char.Speed.X())
-    }
-    return 0
-})
+	oak "github.com/oakmound/oak/v4"
+	"github.com/oakmound/oak/v4/alg/floatgeom"
+	"github.com/oakmound/oak/v4/entities"
+	"github.com/oakmound/oak/v4/event"
+	"github.com/oakmound/oak/v4/key"
+	"github.com/oakmound/oak/v4/scene"
+)
+
+func main() {
+	oak.AddScene("platformer", scene.Scene{Start: func(ctx *scene.Context) {
+		char := entities.New(ctx,
+			entities.WithRect(floatgeom.NewRect2WH(100, 100, 16, 32)),
+			entities.WithColor(color.RGBA{255, 0, 0, 255}),
+			entities.WithSpeed(floatgeom.Point2{3, 3}),
+		)
+		fmt.Printf("Creating character at %f, %f", char.X(), char.Y())
+		
+		event.Bind(ctx, event.Enter, char, func(c *entities.Entity, ev event.EnterPayload) event.Response {
+
+			// Move left and right with A and D
+			if oak.IsDown(key.A) {
+				char.Delta[0] = -char.Speed.X()
+			} else if oak.IsDown(key.D) {
+				char.Delta[0] = char.Speed.X()
+			} else {
+				char.Delta[0] = (0)
+			}
+			char.ShiftDelta()
+			return 0
+		})
+	}})
+	oak.Init("platformer")
+}
 ``` 
 
-Our bind call, which we can call on the character because it is composed of an `event.CID`, first retrieves the character based on that CID through `event.GetEntity`. If it was possible that this ID could not belong to our character, then we could check that that entity was a character with an optional `ok` second return value from that type conversion to `*entities.Moving`.
+Our bind call, which we can call on the character because as an entity it is composed of an `event.CallerID`, works directly on the character itself.
 
-Technically we don't need to get a character from the `id` in this program, because there is only one character and we already have that character in scope from our initialization function, but for larger programs where bindings are reusable functions for multiple entities, processing the passed in `id` is good practice.
+Technically we don't need to bind directly to the character but this is cleaner for larger programs where bindings are reusable functions for multiple entities.
 
 Now if we run the program and press A and D, we'll get something like this:
 
@@ -75,34 +93,28 @@ Now if we run the program and press A and D, we'll get something like this:
 
 To add gravity we just need to keep track of a delta over time for what the character's current falling speed is. If there isn't ground below the character, we increase it, and if there is, then we set it back to zero. 
 
-In order to actually check whether there is ground, we'll create a `entities.Solid` and set it's `collision.Space`'s `Label` to be `Ground`, which we'll declare in our file. Then each frame, we'll have the character check if it's touching ground or not through `collision.HitLabel`. 
+In order to actually check whether there is ground, we'll create a `collision.HitLabel` for ground and apply it to a new entity. Then each frame we'll have the character check if it's touching the ground or not.
 
 ```go
 //... at the top of the file
 
 const Ground collision.Label = 1
 
-//... In the event.Enter binding
-
+//... In the event.Enter binding before the ShiftDelta
 fallspeed := .1
-hit := char.HitLabel(Ground)
+hit := collision.HitLabel(char.Space, Ground)
 if hit == nil {
-    // Fall if there's no ground
-    char.Delta.ShiftY(fallSpeed)
+  	char.Delta[1] += fallSpeed
 } else {
-    char.Delta.SetY(0)
+    char.Delta[1] = 0
 }
-// Actually apply gravity
-char.ShiftY(char.Delta.Y())
 
 //... In the scene start function
-
-ground := entities.NewSolid(0, 400, 500, 20,
-    render.NewColorBox(500, 20, color.RGBA{0, 0, 255, 255}),
-    nil, 0)
-ground.UpdateLabel(Ground)
-
-render.Draw(ground.R)
+entities.New(ctx,
+        entities.WithRect(floatgeom.NewRect2WH(0, 400, 300, 20)),
+        entities.WithColor(color.RGBA{0, 0, 255, 255}),
+        entities.WithLabel(Ground),
+    )
 
 ```
 
@@ -114,7 +126,7 @@ The end result of this will have the same character, now falling onto some blue 
 The last thing we need for a basic platformer is adding in jumping. This is as easy as, in our gravity check, if we are touching ground, then if spacebar is down we should add a lot to our Y delta in the upwards direction. Because we already have gravity, this will get us jumping in arcs. 
 
 ```go
-// ... after the else, when hit != nil
+// ... after char.Delta[1] = 0
 // Jump with Space
 if oak.IsDown(key.Spacebar) {
     char.Delta.ShiftY(-char.Speed.Y())
@@ -125,29 +137,29 @@ If we run this, we can jump but we can notice some immediate issues. One: we can
 
 ```go
 oldY := char.Y()
-char.ShiftY(char.Delta.Y())
+char.ShiftDelta()
 hit := collision.HitLabel(char.Space, Ground)
 // If we've moved in y value this frame and in the last frame,
 // we were below what we're trying to hit, we are still falling
 if hit != nil && !(oldY != char.Y() && oldY+char.H > hit.Y()) {
     // Correct our y if we started falling into the ground
-    char.SetY(hit.Y() - char.H)
+    char.SetY(hit.Y() - char.H())
     // Stop falling
-    char.Delta.SetY(0)
+    char.Delta[1] = 0
     // Jump with Space when on the ground
     if oak.IsDown(key.Spacebar) {
-        char.Delta.ShiftY(-char.Speed.Y())
+	    char.Delta[1] -= char.Speed.Y()
     }
     aboveGround = true
 } else {
     // Fall if there's no ground
-    char.Delta.ShiftY(fallSpeed)
+    char.Delta[1] += fallSpeed
 }		
 ```
 
 ### Complete Version
 
-Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/master/examples/platfomer-tutorial/6-complete/complete.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
+Feel free to read through the code and comments on [the complete code](https://github.com/oakmound/oak/blob/master/examples/platfomer/main.go), which has additional, relatively simple logic to correct cases like bumping into platforms from below or walking into the side of a platform. It isn't perfect, and I recommend playing around with it to see if you can find ways to improve it.
 
 ![](https://i.imgur.com/kElEyM1.gif)
 
