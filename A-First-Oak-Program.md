@@ -15,13 +15,13 @@ func main() {
 }
 ```
 
-If you `go run main.go`, the program will start and immediately exit, because we've not told it to do anything yet.
+If you `go run main.go`, the program will start and immediately exit, because we've not told it to do anything yet. You may want to run `go mod init` at this time to create a go.mod file. As you add more imports you will want to run `go mod tidy`.
 
 Oak programs are controlled through scenes, and we'll need an initial scene to run our program. This is done through the `oak.AddScene` function. We'll call this scene "game", and `oak.AddScene` takes the name of the scene as it's first argument:
 
 ```go
 import (
-    oak "github.com/oakmound/oak/v3"
+    oak "github.com/oakmound/oak/v4"
 )
 
 func main() {
@@ -29,20 +29,19 @@ func main() {
 }
 ```
 
-Scenes are built of three functions: a start or initialization function, a loop, and an end function. These functions have the following signatures:
+Scenes are built of two functions: a start or initialization function, and an end function. These functions have the following signatures:
 
 ```go
 Start: func(ctx *scene.Context)
-Loop: func() (cont bool)
 End: func() (nextScene string, result *scene.Result)
 ```
 
-`oak.AddScene` takes these three functions in a struct, but if we don't care about one of them we can leave the function empty:
+`oak.AddScene` takes these two functions in a struct, but if we don't care about one of them we can leave the function empty:
 
 ```go 
 import (
-    oak "github.com/oakmound/oak/v3"
-    "github.com/oakmound/oak/v3/scene"
+    oak "github.com/oakmound/oak/v4"
+    "github.com/oakmound/oak/v4/scene"
 )
 
 func main() {
@@ -54,14 +53,13 @@ This is equivalent to the following:
 
 ```go 
 import (
-    oak "github.com/oakmound/oak/v3"
-    "github.com/oakmound/oak/v3/scene"
+    oak "github.com/oakmound/oak/v4"
+    "github.com/oakmound/oak/v4/scene"
 )
 
 func main() {
     oak.AddScene("game", scene.Scene{
         Start: func(ctx *scene.Context) {},
-        Loop: func() bool { return true },
         End: func() (string, *scene.Result) {
             return "game", nil
         },
@@ -71,9 +69,8 @@ func main() {
 
 In the start function, we take a context that lets us manipulate our scene and create our entities we want to exist in this scene. In this case, we do nothing. 
 
-In the loop function, we indicate by returning true that this scene will never exit, but will just keep looping. If we return false here, the end function will get called.
-
-In the end function (although it isn't called) we indicate that the next scene that should occur if this scene ends is "game", this same scene, and we give it no information about how this scene ended. `*scene.Result` can be populated with information about how scenes should transition and given data to pass in to the context of the next start function, but we don't do either for this template.
+In the end function (although it isn't called) we indicate that the next scene that should occur if this scene ends is "game", this same scene.
+This scene does not give information about how this scene ended but with `*scene.Result` can be populated with information about how scenes should transition and given data to pass in to the context of the next start function, but we don't do either for this template.
 
 Just doing this, and calling `go run main.go` will still do nothing, as while oak now has a "game" scene, it hasn't been told to run it. 
 
